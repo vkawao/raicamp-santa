@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAI Camp 2027 Santa bag</title>
+<meta name="claude:search" content="A Christmas prize draw for RAI Camp 2027. Each camper types their nickname, taps an illustrated red Santa sack, and watches one of three 3D-printed gifts pop out: a Christmas cone hat, a Santa Claus figure or a camp keychain, shown as photos. The bag opens once per person and shows a claim card to bring to the prize desk. Like a gacha or lucky-draw page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c3a2c;--bg2:#08281f;--red:#c8102e;--gold:#f4c04e;--snow:#fff8ee;--ink:#fff8ee;--soft:#cfe3d8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 70% at 50% 18%,#15523f 0%,var(--bg) 45%,var(--bg2) 100%) fixed;color:var(--ink);font:17px/1.45 Fredoka,"Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit}
+.wrap{min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:20px 18px 26px;position:relative;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" data-step="name">
+
+<style>
+.snow{position:absolute;inset:0;pointer-events:none;z-index:0}
+.snow i{position:absolute;top:-12px;width:var(--s);height:var(--s);border-radius:50%;background:var(--snow);opacity:var(--o);animation:fall var(--d) linear var(--dl) infinite}
+@keyframes fall{to{transform:translate(var(--x),105dvh)}}
+header{position:relative;z-index:1;text-align:center}
+.pill{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:15px;padding:5px 14px;border-radius:99px;box-shadow:0 0 0 3px rgba(244,192,78,.55)}
+h1{font-size:clamp(30px,8.5vw,44px);line-height:1.05;margin:12px 0 0;font-weight:700;text-wrap:balance}
+</style>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<header>
+  <span class="pill">RAI Camp 2027</span>
+  <h1 id="title">Santa left a bag for you</h1>
+</header>
+
+<style>
+.stage{position:relative;z-index:1;flex:1;width:100%;display:grid;place-items:center;min-height:300px;margin:8px 0}
+#bagBtn{position:relative;z-index:1;border:0;background:none;padding:0;cursor:pointer;display:block;border-radius:24px}
+#bagBtn:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
+#bag{width:min(68vw,40dvh,330px);height:auto;display:block;overflow:visible;filter:drop-shadow(0 18px 22px rgba(0,0,0,.35))}
+[data-step=bag] #bag{animation:bob 2.4s ease-in-out infinite}
+[data-step=name] #bagBtn{pointer-events:none}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-1.5deg)}}
+#bag .tb{transform-box:fill-box;transform-origin:50% 50%}
+#glow{opacity:0}
+#prize{position:absolute;left:50%;top:50%;width:min(70vw,40dvh,330px);transform:translate(-50%,-50%);opacity:0;pointer-events:none;filter:drop-shadow(0 16px 22px rgba(0,0,0,.35))}
+#prize img{display:block;margin:0 auto;height:min(40dvh,360px);width:auto;max-width:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.fx{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+.spark{position:absolute;width:14px;height:14px;margin:-7px;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.conf{position:absolute;width:9px;height:14px;border-radius:2px}
+.tap{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);background:var(--gold);color:#3a2300;font-weight:700;padding:8px 18px;border-radius:99px;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+[data-step=bag] .tap{opacity:1;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.07)}}
+</style>
+<div class="stage" id="stage">
+  <button id="bagBtn" type="button" aria-label="Open Santa's bag">
+  <svg id="bag" viewBox="0 0 220 240" aria-hidden="true">
+    <defs>
+      <radialGradient id="sack" cx="38%" cy="45%" r="70%"><stop offset="0" stop-color="#ef3a4f"/><stop offset=".55" stop-color="#c8102e"/><stop offset="1" stop-color="#7d0819"/></radialGradient>
+      <linearGradient id="frillG" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e8283f"/><stop offset="1" stop-color="#9c0c22"/></linearGradient>
+      <radialGradient id="glowG"><stop offset="0" stop-color="#fff6c8"/><stop offset=".4" stop-color="#f4c04e" stop-opacity=".85"/><stop offset="1" stop-color="#f4c04e" stop-opacity="0"/></radialGradient>
+      <linearGradient id="rope" x1="0" x2="1"><stop offset="0" stop-color="#d9962a"/><stop offset=".5" stop-color="#ffd977"/><stop offset="1" stop-color="#c98520"/></linearGradient>
+    </defs>
+    <ellipse cx="110" cy="228" rx="78" ry="9" fill="#000" opacity=".25"/>
+    <circle id="glow" cx="110" cy="58" r="70" fill="url(#glowG)"/>
+    <path d="M78 74 C 40 92, 14 140, 22 182 C 30 222, 70 232, 110 232 C 150 232, 190 222, 198 182 C 206 140, 180 92, 142 74 Z" fill="url(#sack)"/>
+    <path d="M60 120 C 52 150, 56 186, 74 210" stroke="#7d0819" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/>
+    <path d="M150 112 C 164 140, 166 176, 152 204" stroke="#7d0819" stroke-width="5" fill="none" stroke-linecap="round" opacity=".45"/>
+    <path d="M98 96 C 94 120, 96 150, 104 176" stroke="#7d0819" stroke-width="4" fill="none" stroke-linecap="round" opacity=".35"/>
+    <ellipse cx="66" cy="126" rx="14" ry="30" fill="#fff" opacity=".13" transform="rotate(20 66 126)"/>
+    <g transform="translate(110 160)">
+      <circle r="27" fill="#0c3a2c" stroke="#f4c04e" stroke-width="4"/>
+      <path d="M0 -15 L4.4 -4.6 L15.6 -4.6 L6.6 2.4 L9.8 13.4 L0 6.8 L-9.8 13.4 L-6.6 2.4 L-15.6 -4.6 L-4.4 -4.6 Z" fill="#f4c04e"/>
+    </g>
+    <g id="frill" class="tb">
+      <path d="M80 76 C 66 60, 56 44, 62 30 C 72 40, 78 30, 86 22 C 92 34, 100 24, 110 18 C 118 28, 126 22, 134 22 C 140 32, 150 38, 158 30 C 164 44, 154 60, 140 76 Z" fill="url(#frillG)"/>
+      <path d="M86 28 C 90 46, 94 60, 96 74 M110 22 C 110 42, 110 58, 110 74 M134 26 C 130 44, 126 60, 124 74" stroke="#7d0819" stroke-width="3" fill="none" opacity=".5"/>
+    </g>
+    <g id="tie" class="tb">
+      <path d="M76 72 C 96 82, 124 82, 144 72 L 146 84 C 124 94, 96 94, 74 84 Z" fill="url(#rope)"/>
+      <path d="M108 84 C 90 72, 74 70, 76 82 C 78 94, 96 92, 108 86 Z" fill="url(#rope)"/>
+      <path d="M112 84 C 130 72, 146 70, 144 82 C 142 94, 124 92, 112 86 Z" fill="url(#rope)"/>
+      <path d="M106 88 C 100 104, 92 116, 86 126 M114 88 C 120 104, 128 114, 136 122" stroke="url(#rope)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="110" cy="85" r="7" fill="#ffd977" stroke="#c98520" stroke-width="2"/>
+      <g transform="translate(136 124) rotate(14)">
+        <rect x="-15" y="0" width="30" height="22" rx="4" fill="#fff8ee"/>
+        <circle cx="0" cy="5" r="2.2" fill="#c8102e"/>
+        <text x="0" y="18" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="8" fill="#0c3a2c">RAI</text>
+      </g>
+    </g>
+  </svg>
+  </button>
+  <div id="prize" aria-hidden="true"></div>
+  <div class="tap" aria-hidden="true">Tap the bag!</div>
+  <div class="fx" id="fx" aria-hidden="true"></div>
+</div>
+
+<style>
+.panel{position:relative;z-index:2;width:100%;max-width:420px}
+.card{background:var(--snow);color:#16241e;border-radius:22px;padding:18px;box-shadow:0 14px 30px rgba(0,0,0,.3)}
+.card label{display:block;font-weight:600;font-size:18px;margin-bottom:8px}
+.row{display:flex;gap:8px}
+#nm{flex:1;height:52px;border-radius:14px;border:2px solid #cbd8d1;padding:0 14px;font-size:18px;background:#fff;color:#16241e}
+#nm:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(200,16,46,.2)}
+.btn{height:52px;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:700;padding:0 18px;cursor:pointer}
+.btn:focus-visible,.link:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hint{font-size:14px;color:#4f6158;margin:10px 0 0}
+.err{color:var(--red);font-size:14px;margin:6px 0 0;min-height:0}
+.hello{text-align:center;color:var(--soft);font-size:17px}
+.hello b{color:var(--ink)}
+.link{background:none;border:0;color:var(--gold);text-decoration:underline;cursor:pointer;font-size:15px;padding:6px;min-height:44px}
+.result{text-align:center}
+.result .lbl{font-size:15px;color:#4f6158;margin:0}
+.result h2{font-size:clamp(26px,7.5vw,34px);line-height:1.08;margin:2px 0 12px;color:var(--red)}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.meta div{background:#eef3ef;border-radius:14px;padding:8px 6px}
+.meta span{display:block;font-size:13px;color:#4f6158}
+.meta b{display:block;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rCode{letter-spacing:.12em;color:#0c3a2c}
+.show{margin:14px 0 0;font-weight:600;font-size:17px}
+.once{font-size:13px;color:#4f6158;margin:4px 0 0}
+[data-step=name] .s-bag,[data-step=name] .s-done,[data-step=bag] .s-name,[data-step=bag] .s-done,[data-step=opening] .panel>*,[data-step=done] .s-name,[data-step=done] .s-bag{display:none}
+</style>
+<section class="panel" aria-live="polite">
+  <form class="card s-name" id="nameForm" autocomplete="off">
+    <label for="nm">Who's opening this bag?</label>
+    <div class="row">
+      <input id="nm" name="nickname" maxlength="30" placeholder="Nickname" enterkeyhint="go" autocapitalize="words">
+      <button class="btn" type="submit">That's me</button>
+    </div>
+    <p class="err" id="err"></p>
+    <p class="hint">Use the name on your camp badge. Staff check it at the prize desk.</p>
+  </form>
+  <div class="hello s-bag">
+    <div>Hi <b id="hiName"></b>! Tap the bag to open it.</div>
+    <button class="link" type="button" id="changeBtn">Not you? Change name</button>
+  </div>
+  <div class="card result s-done">
+    <p class="lbl">Santa gave you</p>
+    <h2 id="rItem"></h2>
+    <div class="meta">
+      <div><span>Name</span><b id="rName"></b></div>
+      <div><span>Claim code</span><b id="rCode"></b></div>
+      <div><span>Opened</span><b id="rTime"></b></div>
+    </div>
+    <p class="show">Show this screen at the prize desk</p>
+    <p class="once">Each bag opens once. Merry Christmas from the RAI Camp staff!</p>
+  </div>
+</section>
+
+</div>
+
+<script>
+// Shared prize logic — the phone page and the Prize Desk must use identical copies.
+const SALT = 'rai26|north-pole|7f3k9q';
+const ITEMS = [
+  { id: 'hat',   name: 'Christmas cone hat',      art: 'a',  w: 1 },
+  { id: 'santa', name: 'Santa Claus',             art: 'a',  w: 1 },
+  { id: 'key',   name: 'RAI CAMP 2027 keychain',  art: 'an', w: 1 }
+];
+function keyOf(n) { return String(n || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, ''); }
+function cyrb53(str, seed = 0) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+function drawFor(name) {
+  const k = keyOf(name);
+  const total = ITEMS.reduce((s, i) => s + i.w, 0);
+  let r = (cyrb53(SALT + '|' + k) % 10000) / 10000 * total, item = ITEMS[ITEMS.length - 1];
+  for (const i of ITEMS) { if (r < i.w) { item = i; break; } r -= i.w; }
+  const A = 'ACDEFGHJKMNPQRTUVWXY34679';
+  let c = cyrb53(k + '|' + SALT, 7), code = '';
+  for (let j = 0; j < 4; j++) { code += A[c % A.length]; c = Math.floor(c / A.length); }
+  return { key: k, item, code };
+}
+if (typeof module !== 'undefined') module.exports = { drawFor, keyOf, ITEMS };
+
+</script>
+<script>
+{
+const ART = new Proxy({}, { get: (_, id) => `<img src="img/${id}.webp" alt="" draggable="false">` });
+ITEMS.forEach(i => { const im = new Image(); im.src = 'img/' + i.id + '.webp'; }); // preload so the prize never pops in blank
+const LS = 'raicamp2027.bag';
+const $ = id => document.getElementById(id);
+const app = $('app'), stage = $('stage'), bag = $('bag'), prize = $('prize'), fx = $('fx');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let name = '';
+
+function load() { try { return JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) { return null; } }
+function save(v) { try { localStorage.setItem(LS, JSON.stringify(v)); } catch (e) {} }
+function step(s) { app.dataset.step = s; }
+function hhmm(t) { const d = new Date(t); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+
+function showResult(rec, animate) {
+  const d = drawFor(rec.name);
+  prize.innerHTML = ART[d.item.id];
+  $('rItem').textContent = (d.item.art === 'an' ? 'An ' : 'A ') + d.item.name + '!';
+  $('rName').textContent = rec.name;
+  $('rCode').textContent = d.code;
+  $('rTime').textContent = hhmm(rec.t);
+  $('title').textContent = 'Merry Christmas!';
+  $('bagBtn').style.display = 'none';
+  prize.style.opacity = 1;
+  if (animate && !reduce) prize.animate([{ transform: 'translate(-50%,-50%) scale(.7)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 400, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+  step('done');
+}
+
+// snow
+{ let h = ''; for (let i = 0; i < 34; i++) { const s = 3 + Math.random() * 5; h += `<i style="left:${Math.random() * 100}%;--s:${s}px;--o:${.35 + Math.random() * .5};--d:${7 + Math.random() * 9}s;--dl:${-Math.random() * 16}s;--x:${(Math.random() - .5) * 80}px"></i>`; } $('snow').innerHTML = h; }
+
+const prev = load();
+if (prev && prev.name) showResult(prev, false);
+
+$('nameForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('nm').value.trim().replace(/\s+/g, ' ');
+  if (keyOf(v).length < 2) { $('err').textContent = 'Please type your nickname (at least 2 letters).'; $('nm').focus(); return; }
+  $('err').textContent = '';
+  name = v; $('hiName').textContent = v;
+  $('nm').blur();
+  step('bag');
+});
+$('changeBtn').addEventListener('click', () => { step('name'); $('nm').focus(); });
+
+function burst(x, y) {
+  let h = '';
+  for (let i = 0; i < 16; i++) h += '<div class="spark"></div>';
+  fx.innerHTML = h;
+  [...fx.children].forEach((el, i) => {
+    const a = (i / 16) * Math.PI * 2, r = 90 + Math.random() * 70;
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    el.animate([{ transform: 'translate(0,0) scale(.4) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * r}px,${Math.sin(a) * r}px) scale(1.2) rotate(180deg)`, opacity: 0 }], { duration: 900 + Math.random() * 300, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' });
+  });
+}
+function confetti() {
+  const cols = ['#f4c04e', '#c8102e', '#fff8ee', '#3fb27f', '#ffd977'];
+  const w = stage.clientWidth, layer = document.createElement('div');
+  layer.className = 'fx';
+  for (let i = 0; i < 46; i++) {
+    const el = document.createElement('div');
+    el.className = 'conf';
+    el.style.background = cols[i % cols.length];
+    el.style.left = Math.random() * w + 'px'; el.style.top = '-20px';
+    layer.appendChild(el);
+    el.animate([{ transform: `translateY(0) rotate(0)`, opacity: 1 }, { transform: `translate(${(Math.random() - .5) * 120}px,${stage.clientHeight + 60}px) rotate(${360 + Math.random() * 540}deg)`, opacity: .9 }], { duration: 1800 + Math.random() * 1400, delay: Math.random() * 500, easing: 'cubic-bezier(.3,.2,.6,1)', fill: 'forwards' });
+  }
+  stage.appendChild(layer);
+  setTimeout(() => layer.remove(), 4200);
+}
+
+async function openBag() {
+  if (app.dataset.step !== 'bag' || !name) return;
+  const rec = { name, t: Date.now() };
+  save(rec); // lock first, so a refresh mid-animation can't re-roll
+  if (reduce) { showResult(rec, false); return; }
+  step('opening');
+  try { navigator.vibrate && navigator.vibrate([25, 60, 25]); } catch (e) {}
+  const d = drawFor(name);
+  prize.innerHTML = ART[d.item.id];
+  bag.style.animation = 'none';
+  await bag.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-9deg)' }, { transform: 'rotate(8deg)' }, { transform: 'rotate(-7deg)' }, { transform: 'rotate(6deg) scale(1.03)' }, { transform: 'rotate(-3deg) scale(1.05)' }, { transform: 'rotate(0) scale(1.06)' }], { duration: 1000, easing: 'ease-in-out', fill: 'forwards' }).finished;
+  $('tie').animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: 'translate(40px,-70px) rotate(35deg)', opacity: 0 }], { duration: 450, easing: 'ease-in', fill: 'forwards' });
+  $('frill').animate([{ transform: 'scale(1,1)' }, { transform: 'translateY(-4px) scale(1.25,.8)' }], { duration: 380, easing: 'ease-out', fill: 'forwards' });
+  await $('glow').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, fill: 'forwards' }).finished;
+  const sr = stage.getBoundingClientRect(), br = bag.getBoundingClientRect();
+  const mx = br.left + br.width / 2 - sr.left, my = br.top + br.height * (58 / 240) - sr.top;
+  const dy = my - sr.height / 2;
+  try { navigator.vibrate && navigator.vibrate(40); } catch (e) {}
+  burst(mx, my);
+  prize.style.zIndex = 0; setTimeout(() => { prize.style.zIndex = 2; }, 620);
+  bag.animate([{ transform: 'scale(1.06)', opacity: 1 }, { transform: 'translateY(30px) scale(.9)', opacity: 1, offset: .5 }, { transform: 'translateY(70px) scale(.8)', opacity: 0 }], { duration: 1300, delay: 500, easing: 'ease-in', fill: 'forwards' });
+  await prize.animate([
+    { transform: `translate(-50%,-50%) translateY(${dy}px) scale(.08) rotate(0)`, opacity: 0 },
+    { transform: `translate(-50%,-50%) translateY(${dy - 110}px) scale(.7) rotate(-12deg)`, opacity: 1, offset: .45 },
+    { transform: `translate(-50%,-50%) translateY(-20px) scale(1.12) rotate(6deg)`, opacity: 1, offset: .8 },
+    { transform: 'translate(-50%,-50%) translateY(0) scale(1) rotate(0)', opacity: 1 }
+  ], { duration: 1600, easing: 'cubic-bezier(.25,.8,.35,1)', fill: 'forwards' }).finished;
+  confetti();
+  showResult(rec, false);
+}
+$('bagBtn').addEventListener('click', openBag);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
