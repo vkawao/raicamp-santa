@@ -198,7 +198,8 @@ button,input{font:inherit}
 .dk-in{max-width:1100px;margin:0 auto}
 .dk-band h1{margin:0;font-size:clamp(30px,4vw,44px);line-height:1.05;padding-right:250px}
 .dk-sub{margin:4px 0 16px;color:#cfe3d8}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ic img,.mini img{filter:drop-shadow(0 0 1px rgba(0,0,0,.45)) drop-shadow(0 1px 2px rgba(0,0,0,.2))}
 .tile{background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,210,90,.25);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center}
 .tile .ic{flex:none;width:54px}.ic img{width:100%;height:56px;object-fit:contain;display:block}.res .ic img{height:84px}
 .tile b{display:block;font-size:30px;line-height:1}
@@ -319,7 +320,9 @@ const SALT = 'rai26|north-pole|7f3k9q';
 const ITEMS = [
   { id: 'hat',   name: 'Christmas cone hat',      art: 'a',  w: 1 },
   { id: 'santa', name: 'Santa Claus',             art: 'a',  w: 1 },
-  { id: 'key',   name: 'RAI CAMP 2027 keychain',  art: 'an', w: 1 }
+  { id: 'key',   name: 'RAI CAMP 2027 keychain',  art: 'an', w: 1 },
+  // Added later: takes its share of names first, so everyone else keeps their original prize.
+  { id: 'snowflake', name: 'Snowflake ornament',  art: 'a',  w: 1, added: true }
 ];
 function keyOf(n) { return String(n || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, ''); }
 function cyrb53(str, seed = 0) {
@@ -331,9 +334,11 @@ function cyrb53(str, seed = 0) {
 }
 function drawFor(name) {
   const k = keyOf(name);
-  const total = ITEMS.reduce((s, i) => s + i.w, 0);
-  let r = (cyrb53(SALT + '|' + k) % 10000) / 10000 * total, item = ITEMS[ITEMS.length - 1];
-  for (const i of ITEMS) { if (r < i.w) { item = i; break; } r -= i.w; }
+  const pick = (list, h) => { const t = list.reduce((s, i) => s + i.w, 0); let r = (h % 10000) / 10000 * t; for (const i of list) { if (r < i.w) return i; r -= i.w; } return list[list.length - 1]; };
+  const base = ITEMS.filter(i => !i.added), extra = ITEMS.filter(i => i.added);
+  const total = ITEMS.reduce((s, i) => s + i.w, 0), extraW = extra.reduce((s, i) => s + i.w, 0);
+  const x = cyrb53('added|' + SALT + '|' + k);
+  const item = extra.length && (x % 10000) / 10000 * total < extraW ? pick(extra, cyrb53('which|' + k)) : pick(base, cyrb53(SALT + '|' + k));
   const A = 'ACDEFGHJKMNPQRTUVWXY34679';
   let c = cyrb53(k + '|' + SALT, 7), code = '';
   for (let j = 0; j < 4; j++) { code += A[c % A.length]; c = Math.floor(c / A.length); }
@@ -346,8 +351,8 @@ if (typeof module !== 'undefined') module.exports = { drawFor, keyOf, ITEMS };
 {
 const PHONE_URL = 'https://vkawao.github.io/raicamp-santa/';
 const EXPECTED = 120;
-const PLURAL = { hat: 'Cone hats', santa: 'Santa Clauses', key: 'Keychains' };
-const ICON = new Proxy({}, { get: (_, id) => ['hat','santa','key'].includes(id) ? `<img src="img/${id}-sm.webp" alt="">` : '' });
+const PLURAL = { hat: 'Cone hats', santa: 'Santa Clauses', key: 'Keychains', snowflake: 'Snowflakes' };
+const ICON = new Proxy({}, { get: (_, id) => ITEMS.some(i => i.id === id) ? `<img src="img/${id}-sm.webp" alt="">` : '' });
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const docId = k => 'n' + cyrb53('id|' + k).toString(36);
@@ -410,7 +415,7 @@ $('linkForm').addEventListener('submit', async e => {
 
 /* ---------- prize desk ---------- */
 function tiles() {
-  const count = { hat: 0, santa: 0, key: 0 };
+  const count = Object.fromEntries(ITEMS.map(i => [i.id, 0]));
   claims.forEach(c => { if (count[c.item] != null) count[c.item]++; });
   const total = claims.size, per = Math.round(EXPECTED / ITEMS.length);
   $('tiles').innerHTML = ITEMS.map(i => `<div class="tile"><div class="ic">${ICON[i.id]}</div><div style="flex:1;width:100%"><b>${count[i.id]}</b><span>${PLURAL[i.id]}</span><div class="bar"><i style="width:${Math.min(100, count[i.id] / per * 100)}%"></i></div></div></div>`).join('');

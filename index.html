@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RAI Camp 2027 Santa bag</title>
-<meta name="claude:search" content="A Christmas prize draw for RAI Camp 2027. Each camper types their nickname, taps an illustrated red Santa sack in a snowy scene with twinkling string lights, trees and gifts, and watches one of three 3D-printed gifts pop out with sleigh bells: a Christmas cone hat, a Santa Claus figure or a camp keychain, shown as photos. The bag opens once per person and shows a claim card to bring to the prize desk. Like a gacha or lucky-draw page.">
+<meta name="claude:search" content="A Christmas prize draw for RAI Camp 2027. Each camper types their nickname, taps an illustrated red Santa sack in a snowy scene with twinkling string lights, trees and gifts, and watches one of four 3D-printed gifts pop out with sleigh bells: a Christmas cone hat, a Santa Claus figure, a camp keychain or a snowflake ornament, shown as photos. The bag opens once per person and shows a claim card to bring to the prize desk. Like a gacha or lucky-draw page.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -253,7 +253,9 @@ const SALT = 'rai26|north-pole|7f3k9q';
 const ITEMS = [
   { id: 'hat',   name: 'Christmas cone hat',      art: 'a',  w: 1 },
   { id: 'santa', name: 'Santa Claus',             art: 'a',  w: 1 },
-  { id: 'key',   name: 'RAI CAMP 2027 keychain',  art: 'an', w: 1 }
+  { id: 'key',   name: 'RAI CAMP 2027 keychain',  art: 'an', w: 1 },
+  // Added later: takes its share of names first, so everyone else keeps their original prize.
+  { id: 'snowflake', name: 'Snowflake ornament',  art: 'a',  w: 1, added: true }
 ];
 function keyOf(n) { return String(n || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, ''); }
 function cyrb53(str, seed = 0) {
@@ -265,9 +267,11 @@ function cyrb53(str, seed = 0) {
 }
 function drawFor(name) {
   const k = keyOf(name);
-  const total = ITEMS.reduce((s, i) => s + i.w, 0);
-  let r = (cyrb53(SALT + '|' + k) % 10000) / 10000 * total, item = ITEMS[ITEMS.length - 1];
-  for (const i of ITEMS) { if (r < i.w) { item = i; break; } r -= i.w; }
+  const pick = (list, h) => { const t = list.reduce((s, i) => s + i.w, 0); let r = (h % 10000) / 10000 * t; for (const i of list) { if (r < i.w) return i; r -= i.w; } return list[list.length - 1]; };
+  const base = ITEMS.filter(i => !i.added), extra = ITEMS.filter(i => i.added);
+  const total = ITEMS.reduce((s, i) => s + i.w, 0), extraW = extra.reduce((s, i) => s + i.w, 0);
+  const x = cyrb53('added|' + SALT + '|' + k);
+  const item = extra.length && (x % 10000) / 10000 * total < extraW ? pick(extra, cyrb53('which|' + k)) : pick(base, cyrb53(SALT + '|' + k));
   const A = 'ACDEFGHJKMNPQRTUVWXY34679';
   let c = cyrb53(k + '|' + SALT, 7), code = '';
   for (let j = 0; j < 4; j++) { code += A[c % A.length]; c = Math.floor(c / A.length); }
@@ -345,9 +349,9 @@ $('o2').innerHTML = FEST.orn('#ffd25a', '#c8102e', 58, 26);
 { let h = ''; for (let i = 0; i < 40; i++) { const s = 3 + Math.random() * 5; h += `<i style="left:${Math.random() * 100}%;--s:${s}px;--o:${.35 + Math.random() * .5};--d:${7 + Math.random() * 9}s;--dl:${-Math.random() * 16}s;--x:${(Math.random() - .5) * 80}px"></i>`; } $('snow').innerHTML = h; }
 
 function showResult(rec, animate) {
-  const d = drawFor(rec.name);
-  prize.innerHTML = ART[d.item.id];
-  $('rItem').textContent = (d.item.art === 'an' ? 'An ' : 'A ') + d.item.name + '!';
+  const d = drawFor(rec.name), it = ITEMS.find(i => i.id === rec.item) || d.item; // a phone keeps the prize it was shown
+  prize.innerHTML = ART[it.id];
+  $('rItem').textContent = (it.art === 'an' ? 'An ' : 'A ') + it.name + '!';
   $('rName').textContent = rec.name;
   $('rCode').textContent = d.code;
   $('rTime').textContent = hhmm(rec.t);
@@ -401,7 +405,7 @@ function confetti() {
 
 async function openBag() {
   if (app.dataset.step !== 'bag' || !name) return;
-  const rec = { name, t: Date.now() };
+  const rec = { name, t: Date.now(), item: drawFor(name).item.id };
   save(rec); // lock first, so a refresh mid-animation can't re-roll
   FEST.sound('jingle');
   if (reduce) { FEST.sound('reveal'); showResult(rec, false); return; }
