@@ -355,7 +355,7 @@ const hhmm = t => { const d = new Date(t); return String(d.getHours()).padStart(
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
 
-const API = '';
+const API = 'https://script.google.com/macros/s/AKfycbzpbD_hm4JIK7JgdlGlpRUv8TwFGvVlOqdMUMup_pqFmFA2U6ZjN-KzVdGoYddPTImUqg/exec';
 const LIVE = /^https:\/\/script\.google\.com\//.test(API);
 let pin = lsGet('raicamp2027.pin') || '', online = false, claims = new Map(), phoneUrl = lsGet('raicamp2027.link') || PHONE_URL, busy = false;
 
